@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    @keyframes boonFadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes boonToast { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes boonGiro { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  </style>
+  <script src="./boon-icons.js"></script>
+</helmet>
+<div style="min-height: 100vh; background: #F5F7F5; font-family: 'Poppins', -apple-system, sans-serif; color: #1E1E1E; display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 40px 24px 64px; -webkit-font-smoothing: antialiased;">
+
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;">
+    <span style="font-weight: 700; font-size: 20px; letter-spacing: 0.04em;">Cotizar una HO-4 · BOÔN PRIMA group</span>
+    <span style="font-weight: 400; font-size: 13px; color: #7D7D7D; max-width: 560px;">Prototipo funcional del flujo real de cotización y emisión (13 pantallas) con guía paso a paso. Pruébelo de principio a fin.</span>
+    <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; justify-content: center;">
+      <div style="display: flex; background: #FFFFFF; border: 1px solid rgba(35,24,20,0.2); border-radius: 10px; padding: 3px; gap: 2px;">
+        <button onClick="{{ irEscritorio }}" style="{{ segDeskStyle }}">Escritorio</button>
+        <button onClick="{{ irMovil }}" style="{{ segMovStyle }}">Móvil</button>
+      </div>
+      <button onClick="{{ toggleGuia }}" style="display: inline-flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid rgba(35,24,20,0.2); border-radius: 10px; padding: 10px 16px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 13px; color: #1E1E1E; cursor: pointer;" style-hover="background: #FDF6F4;">
+        <boon-icon name="InfoFormatStrokeWeightRegular" size="16"></boon-icon>
+        {{ guiaBtnLabel }}
+      </button>
+      <button onClick="{{ reiniciar }}" style="display: inline-flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid rgba(35,24,20,0.2); border-radius: 10px; padding: 10px 16px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 13px; color: #1E1E1E; cursor: pointer;" style-hover="background: #FDF6F4;">
+        <boon-icon name="ArrowCounterClockwiseFormatStrokeWeightRegular" size="16"></boon-icon>
+        Reiniciar flujo
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ MARCO (escritorio o móvil) ============ -->
+  <div style="{{ marcoStyle }}">
+
+    <sc-if value="{{ esDesktop }}" hint-placeholder-val="{{ true }}">
+      <div style="height: 40px; background: #DEE1E6; display: flex; align-items: center; gap: 10px; padding: 0 14px; flex-shrink: 0;">
+        <div style="display: flex; gap: 7px;">
+          <span style="width: 12px; height: 12px; border-radius: 9999px; background: #FF5F57;"></span>
+          <span style="width: 12px; height: 12px; border-radius: 9999px; background: #FEBC2E;"></span>
+          <span style="width: 12px; height: 12px; border-radius: 9999px; background: #28C840;"></span>
+        </div>
+        <div style="flex: 1; height: 26px; border-radius: 13px; background: #FFFFFF; display: flex; align-items: center; padding: 0 14px; font-family: system-ui, sans-serif; font-size: 12px; color: #5F6368;">dev.app.booncover.com</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ esMovil }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 26px 2px; background: #FFFFFF; flex-shrink: 0;">
+        <span style="font-weight: 600; font-size: 14px;">9:41</span>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <span style="width: 16px; height: 10px; border-radius: 2px; border: 1px solid #1E1E1E; opacity: 0.8;"></span>
+          <span style="width: 3px; height: 5px; border-radius: 1px; background: #1E1E1E; opacity: 0.8;"></span>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ============ PANTALLA ============ -->
+    <div ref="{{ refPantalla }}" style="position: relative; flex: 1; min-height: 0; background: #FFFFFF; display: flex; flex-direction: column; overflow: hidden;">
+
+      <!-- barra PRIMA -->
+      <header style="display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: #FFFFFF; flex-shrink: 0;">
+        <div style="display: flex; flex-direction: column; line-height: 1;">
+          <span style="font-weight: 700; font-size: 20px; letter-spacing: 0.02em; color: #94CF2C;">PRIMA</span>
+          <span style="font-weight: 400; font-size: 12px; color: #94CF2C; align-self: flex-end; margin-top: -2px;">group</span>
+        </div>
+        <span style="width: 34px; height: 30px; border-radius: 9999px 9999px 9999px 3px; background: #1E1E1E; display: flex; align-items: center; justify-content: center; gap: 3px;">
+          <span style="width: 3px; height: 3px; border-radius: 9999px; background: #FFFFFF;"></span>
+          <span style="width: 3px; height: 3px; border-radius: 9999px; background: #FFFFFF;"></span>
+          <span style="width: 3px; height: 3px; border-radius: 9999px; background: #FFFFFF;"></span>
+        </span>
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <span style="font-weight: 600; font-size: 14px; color: #1E1E1E;">Danny</span>
+          <span style="color: #1E1E1E; display: inline-flex;"><boon-icon name="MenuSize24" size="20"></boon-icon></span>
+        </div>
+      </header>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 6px 24px 10px; border-bottom: 1px solid #F5F5F5; flex-shrink: 0;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="flex-shrink: 0;"><path d="M4 10.5 L12 4 L20 10.5 V20 H14.5 V14.5 H9.5 V20 H4 Z" stroke="#4D4D4D" stroke-width="2" stroke-linejoin="round"></path></svg>
+        <span style="font-weight: 500; font-size: 12px; color: #4D4D4D;">{{ miga }}</span>
+      </div>
+      <sc-if value="{{ regresaVisible }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ volver }}" style="display: flex; align-items: center; gap: 8px; background: #FDF6F4; border: none; border-bottom: 1px solid #FBEDE8; padding: 12px 24px; font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 14px; color: #1E1E1E; cursor: pointer; text-align: left; flex-shrink: 0;" style-hover="background: #FBEDE8;">
+          <span style="display: inline-flex; transform: rotate(180deg);"><boon-icon name="ArrowRightFormatStrokeWeightRegular" size="15"></boon-icon></span>
+          Regresar
+        </button>
+      </sc-if>
+
+      <main ref="{{ refMain }}" style="flex: 1; overflow: auto; background: linear-gradient(180deg, #FDF6F4 0%, #FBEDE8 100%); padding: 28px 24px 96px; position: relative;">
+
+        <!-- ============ 01 INICIO ============ -->
+        <sc-if value="{{ esInicio }}" hint-placeholder-val="{{ true }}">
+          <div data-screen-label="01 Inicio" style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: flex-end;">
+              <button onClick="{{ subirPoliza }}" style="display: inline-flex; align-items: center; gap: 8px; background: #1E1E1E; border: none; border-radius: 10px; padding: 12px 18px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 13px; color: #FFFFFF; cursor: pointer;" style-hover="background: #2B2F33;">
+                <span style="display: inline-flex; transform: rotate(180deg);"><boon-icon name="DownloadSimpleFormatStrokeWeightRegular" size="15"></boon-icon></span>
+                Subir póliza
+              </button>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; margin: 4px 0 28px;">
+              <h1 style="font-weight: 600; font-size: 32px; line-height: 1.25; margin: 0;">¡Hola Danny!</h1>
+              <span style="font-weight: 400; font-size: 16px; color: #4D4D4D;">¿Qué desea hacer?</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; max-width: 980px; margin: 0 auto; width: 100%;">
+              <button ref="{{ refGuia }}" onClick="{{ nuevaCotizacion }}" style="display: flex; flex-direction: column; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #F5F5F5; border-radius: 14px; padding: 28px 22px; text-align: center; cursor: pointer; font-family: 'Poppins', sans-serif; transition: transform .2s ease, box-shadow .2s ease;" style-hover="transform: translateY(-3px); box-shadow: 0 14px 32px rgba(35,24,20,0.10); border-color: #FBEDE8;">
+                <span style="width: 58px; height: 58px; border-radius: 9999px; background: #FBEDE8; display: flex; align-items: center; justify-content: center; color: #231814;"><boon-icon name="StarSize32" size="28"></boon-icon></span>
+                <span style="font-weight: 600; font-size: 20px; line-height: 1.3; color: #1E1E1E;">Nueva Cotización</span>
+                <span style="font-weight: 400; font-size: 13px; line-height: 20px; color: #4D4D4D;">Crear una nueva cotización. Es rápido y simple.</span>
+              </button>
+              <button onClick="{{ cotPendiente }}" style="display: flex; flex-direction: column; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #F5F5F5; border-radius: 14px; padding: 28px 22px; text-align: center; cursor: pointer; font-family: 'Poppins', sans-serif; transition: transform .2s ease, box-shadow .2s ease;" style-hover="transform: translateY(-3px); box-shadow: 0 14px 32px rgba(35,24,20,0.10); border-color: #FBEDE8;">
+                <span style="width: 58px; height: 58px; border-radius: 9999px; background: #FBEDE8; display: flex; align-items: center; justify-content: center; color: #231814;"><boon-icon name="PencilSimpleFormatStrokeWeightRegular" size="26"></boon-icon></span>
+                <span style="font-weight: 600; font-size: 20px; line-height: 1.3; color: #1E1E1E;">Cotización Pendiente</span>
+                <span style="font-weight: 400; font-size: 13px; line-height: 20px; color: #4D4D4D;">Completar su cotización pendiente y asegurar al cliente.</span>
+              </button>
+              <button onClick="{{ verPortafolio }}" style="display: flex; flex-direction: column; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #F5F5F5; border-radius: 14px; padding: 28px 22px; text-align: center; cursor: pointer; font-family: 'Poppins', sans-serif; transition: transform .2s ease, box-shadow .2s ease;" style-hover="transform: translateY(-3px); box-shadow: 0 14px 32px rgba(35,24,20,0.10); border-color: #FBEDE8;">
+                <span style="width: 58px; height: 58px; border-radius: 9999px; background: #FBEDE8; display: flex; align-items: center; justify-content: center; color: #231814;"><boon-icon name="ControlFormatStrokeWeightRegular" size="26"></boon-icon></span>
+                <span style="font-weight: 600; font-size: 20px; line-height: 1.3; color: #1E1E1E;">Su portafolio</span>
+                <span style="font-weight: 400; font-size: 13px; line-height: 20px; color: #4D4D4D;">Realizar endoso, certificado, pago, reclamo o renovación.</span>
+              </button>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ============ 02 PRODUCTOS ============ -->
+        <sc-if value="{{ esProductos }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="02 Productos" style="display: flex; flex-direction: column; gap: 28px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; margin-top: 12px;">
+              <h1 style="font-weight: 600; font-size: 30px; line-height: 1.25; margin: 0;">¿Qué necesitas asegurar?</h1>
+              <span style="font-weight: 400; font-size: 16px; color: #4D4D4D;">Selecciona una opción</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; max-width: 980px; margin: 0 auto; width: 100%;">
+              <button onClick="{{ elegirHO6 }}" style="display: flex; flex-direction: column; gap: 14px; background: #FFFFFF; border: 1px solid #F5F5F5; border-radius: 14px; padding: 20px; cursor: pointer; font-family: 'Poppins', sans-serif; transition: transform .2s ease, box-shadow .2s ease;" style-hover="transform: translateY(-3px); box-shadow: 0 14px 32px rgba(35,24,20,0.10); border-color: #FBEDE8;">
+                <div style="height: 110px; border-radius: 12px; background: #FDF6F4; display: flex; align-items: flex-end; justify-content: center; gap: 10px; padding-bottom: 16px;">
+                  <span style="width: 26px; height: 52px; border: 2px solid #B27A6D; border-radius: 3px; opacity: 0.5;"></span>
+                  <span style="width: 30px; height: 62px; background: #D99B8F; border-radius: 3px;"></span>
+                  <span style="width: 26px; height: 52px; border: 2px solid #B27A6D; border-radius: 3px; opacity: 0.5;"></span>
+                </div>
+                <span style="font-weight: 600; font-size: 22px; color: #1E1E1E; text-align: center;">HO-6</span>
+                <span style="font-weight: 400; font-size: 13px; color: #7D7D7D; text-align: center;">Póliza HO-6</span>
+              </button>
+              <button ref="{{ refGuia }}" onClick="{{ elegirHO4 }}" style="display: flex; flex-direction: column; gap: 14px; background: #FFFFFF; border: 1px solid #F5F5F5; border-radius: 14px; padding: 20px; cursor: pointer; font-family: 'Poppins', sans-serif; transition: transform .2s ease, box-shadow .2s ease;" style-hover="transform: translateY(-3px); box-shadow: 0 14px 32px rgba(35,24,20,0.10); border-color: #FBEDE8;">
+                <div style="height: 110px; border-radius: 12px; background: #FDF6F4; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px;">
+                  <span style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+                    <span style="width: 76px; height: 22px; background: #D99B8F; border-radius: 8px 8px 0 0;"></span>
+                    <span style="width: 96px; height: 18px; background: #E8B6AB; border-radius: 6px;"></span>
+                  </span>
+                </div>
+                <span style="font-weight: 600; font-size: 22px; color: #1E1E1E; text-align: center;">HO-4</span>
+                <span style="font-weight: 400; font-size: 13px; color: #7D7D7D; text-align: center;">Póliza HO-4</span>
+              </button>
+              <button onClick="{{ elegirMaestra }}" style="display: flex; flex-direction: column; gap: 14px; background: #FFFFFF; border: 1px solid #F5F5F5; border-radius: 14px; padding: 20px; cursor: pointer; font-family: 'Poppins', sans-serif; transition: transform .2s ease, box-shadow .2s ease;" style-hover="transform: translateY(-3px); box-shadow: 0 14px 32px rgba(35,24,20,0.10); border-color: #FBEDE8;">
+                <div style="height: 110px; border-radius: 12px; background: #FDF6F4; display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding-bottom: 16px;">
+                  <span style="width: 28px; height: 44px; border: 2px solid #B27A6D; border-radius: 3px; opacity: 0.5;"></span>
+                  <span style="width: 40px; height: 64px; background: #D99B8F; border-radius: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px;"><span style="background: #FDF6F4; border-radius: 1px;"></span><span style="background: #FDF6F4; border-radius: 1px;"></span><span style="background: #FDF6F4; border-radius: 1px;"></span><span style="background: #FDF6F4; border-radius: 1px;"></span></span>
+                  <span style="width: 28px; height: 44px; border: 2px solid #B27A6D; border-radius: 3px; opacity: 0.5;"></span>
+                </div>
+                <span style="font-weight: 600; font-size: 22px; color: #1E1E1E; text-align: center;">Apartamentos</span>
+                <span style="font-weight: 400; font-size: 13px; color: #7D7D7D; text-align: center;">Póliza Maestra</span>
+              </button>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ============ 03 CONDOMINIO ============ -->
+        <sc-if value="{{ esCondominio }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="03 Condominio" style="display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 16px;">
+            <span style="width: 84px; height: 84px; border-radius: 9999px; background: #FBEDE8; display: flex; align-items: center; justify-content: center;">
+              <span style="width: 34px; height: 34px; border-radius: 50% 50% 50% 0; background: #1E1E1E; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center;"><span style="transform: rotate(45deg); color: #FFFFFF; font-weight: 700; font-size: 14px;">B</span></span>
+            </span>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;">
+              <h1 style="font-weight: 600; font-size: 30px; line-height: 1.25; margin: 0;">¿Cuál es el condominio?</h1>
+              <span style="font-weight: 400; font-size: 16px; color: #4D4D4D;">Escribe el nombre.</span>
+            </div>
+            <div ref="{{ refGuia }}" style="width: 100%; max-width: 760px; background: #FFFFFF; border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 8px 24px rgba(35,24,20,0.05);">
+              <div style="display: flex; align-items: center; gap: 10px; background: #F5F5F5; border-radius: 10px; padding: 0 16px;">
+                <boon-icon name="MagnifyingGlassFormatStrokeWeightRegular" size="17" style="color: #7D7D7D;"></boon-icon>
+                <input value="{{ condominio }}" onChange="{{ alCondominio }}" placeholder="Escribe aquí" style="flex: 1; border: none; outline: none; background: transparent; padding: 14px 0; font-family: 'Poppins', sans-serif; font-size: 15px; color: #1E1E1E;">
+              </div>
+              <sc-if value="{{ sugerenciaVisible }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ elegirSugerencia }}" style="display: flex; align-items: center; gap: 12px; background: #FDF6F4; border: 1px solid #FBEDE8; border-radius: 10px; padding: 12px 16px; cursor: pointer; font-family: 'Poppins', sans-serif; text-align: left;" style-hover="background: #FBEDE8;">
+                  <span style="width: 22px; height: 22px; border-radius: 50% 50% 50% 0; background: #1E1E1E; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="transform: rotate(45deg); color: #FFFFFF; font-weight: 700; font-size: 9px;">B</span></span>
+                  <span style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 600; font-size: 14px; color: #1E1E1E;">San Francisco - Pruebas</span>
+                    <span style="font-weight: 400; font-size: 12px; color: #7D7D7D;">Bayamón, Puerto Rico</span>
+                  </span>
+                </button>
+              </sc-if>
+              <div style="display: flex; align-items: baseline; justify-content: center; gap: 8px; flex-wrap: wrap;">
+                <span style="font-weight: 400; font-size: 14px; color: #4D4D4D;">¿No encuentras el condominio?</span>
+                <button onClick="{{ solicitarNuevo }}" style="background: none; border: none; padding: 0; font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 14px; color: #B27A6D; text-decoration: underline; cursor: pointer;">Solicita agregar nuevo</button>
+              </div>
+            </div>
+            <button onClick="{{ contCondominio }}" style="{{ contCondominioStyle }}">Continuar</button>
+          </div>
+        </sc-if>
+
+        <!-- ============ 04 VERIFICACIÓN ============ -->
+        <sc-if value="{{ esVerifica }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="04 Verificación de condominio" style="display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: 8px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;">
+              <h1 style="font-weight: 600; font-size: 30px; line-height: 1.25; margin: 0;">¿Este es el condominio?</h1>
+              <span style="font-weight: 400; font-size: 16px; color: #4D4D4D;">Verifica la información e incluye el número del apartamento y del piso.</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; width: 100%; max-width: 1040px;">
+              <div style="background: #FFFFFF; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(35,24,20,0.05);">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Ubicación exacta registrada</span>
+                  <boon-icon name="InfoFormatStrokeWeightRegular" size="14" style="color: #D99B8F;"></boon-icon>
+                </div>
+                <div style="position: relative; height: 250px; border-radius: 12px; background: #E3ECE7; overflow: hidden;">
+                  <span style="position: absolute; left: -40px; top: 130px; width: 150%; height: 26px; background: #F5F7F5; transform: rotate(-18deg);"></span>
+                  <span style="position: absolute; left: 90px; top: -40px; width: 26px; height: 150%; background: #F5F7F5; transform: rotate(14deg);"></span>
+                  <span style="position: absolute; right: 24px; bottom: 30px; width: 54px; height: 40px; background: #B1C9BA; border-radius: 6px;"></span>
+                  <span style="position: absolute; left: 30px; top: 24px; width: 44px; height: 34px; background: #B1C9BA; border-radius: 6px;"></span>
+                  <div style="position: absolute; left: 50%; top: 46%; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                    <span style="width: 34px; height: 34px; border-radius: 50% 50% 50% 0; background: #1E1E1E; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(35,24,20,0.3);"><span style="transform: rotate(45deg); color: #FFFFFF; font-weight: 700; font-size: 13px;">B</span></span>
+                    <span style="background: #FFFFFF; border-radius: 6px; padding: 3px 8px; font-weight: 500; font-size: 11px; color: #2B2B2B; box-shadow: 0 4px 10px rgba(35,24,20,0.15); white-space: nowrap;">Condominio San Francisco</span>
+                  </div>
+                  <span style="position: absolute; left: 10px; bottom: 8px; font-family: system-ui, sans-serif; font-size: 10px; color: #547065;">Mapa · referencia</span>
+                </div>
+              </div>
+              <div ref="{{ refGuia }}" style="background: #FFFFFF; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 24px rgba(35,24,20,0.05);">
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                  <span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Condominio</span>
+                  <div style="background: #F5F5F5; border-radius: 10px; padding: 13px 16px; font-size: 14px; color: #7D7D7D;">San Francisco - Pruebas</div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                  <span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Ciudad</span>
+                  <div style="background: #F5F5F5; border-radius: 10px; padding: 13px 16px; font-size: 14px; color: #7D7D7D;">Bayamón</div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                  <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <span style="display: flex; align-items: center; gap: 6px;"><span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Apartamento</span><boon-icon name="InfoFormatStrokeWeightRegular" size="14" style="color: #D99B8F;"></boon-icon></span>
+                    <input value="{{ apt }}" onChange="{{ alApt }}" placeholder="Escribir" style="border: none; outline: none; background: #F5F5F5; border-radius: 10px; padding: 13px 16px; font-family: 'Poppins', sans-serif; font-size: 14px; color: #1E1E1E; width: 100%;">
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <span style="display: flex; align-items: center; gap: 6px;"><span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Piso</span><boon-icon name="InfoFormatStrokeWeightRegular" size="14" style="color: #D99B8F;"></boon-icon></span>
+                    <input value="{{ piso }}" onChange="{{ alPiso }}" placeholder="Escribir" style="border: none; outline: none; background: #F5F5F5; border-radius: 10px; padding: 13px 16px; font-family: 'Poppins', sans-serif; font-size: 14px; color: #1E1E1E; width: 100%;">
+                  </div>
+                </div>
+                <button onClick="{{ toggleConfirmo }}" style="display: flex; align-items: center; gap: 10px; background: none; border: none; padding: 4px 0; cursor: pointer; font-family: 'Poppins', sans-serif; text-align: left;">
+                  <span style="{{ checkStyle }}"><sc-if value="{{ confirmado }}" hint-placeholder-val="{{ false }}"><boon-icon name="CheckCircleFormatStrokeWeightFill" size="15" style="color: #FFFFFF;"></boon-icon></sc-if></span>
+                  <span style="font-weight: 400; font-size: 14px; color: #2B2B2B;">Confirmo que este es el condominio que busco.</span>
+                </button>
+              </div>
+            </div>
+            <button onClick="{{ contVerifica }}" style="{{ contVerificaStyle }}">Continuar</button>
+          </div>
+        </sc-if>
+
+        <!-- ============ 05 RIESGO ============ -->
+        <sc-if value="{{ esRiesgo }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="05 Datos generales del riesgo" style="display: flex; flex-direction: column; align-items: center; gap: 20px; margin-top: 12px;">
+            <span style="width: 84px; height: 84px; border-radius: 9999px; background: #FBEDE8; display: flex; align-items: center; justify-content: center; color: #231814;"><boon-icon name="CheckCircleFormatStrokeWeightRegular" size="34"></boon-icon></span>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;">
+              <h1 style="font-weight: 600; font-size: 30px; line-height: 1.25; margin: 0;">Datos generales del riesgo</h1>
+              <span style="font-weight: 400; font-size: 16px; color: #4D4D4D;">Contesta las preguntas:</span>
+            </div>
+            <div ref="{{ refGuia }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; width: 100%; max-width: 1040px;">
+              <sc-for list="{{ preguntas }}" as="q" hint-placeholder-count="2">
+                <div style="background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 8px 24px rgba(35,24,20,0.05);">
+                  <span style="font-weight: 500; font-size: 15px; line-height: 1.5; color: #1E1E1E;">{{ q.texto }}</span>
+                  <div style="display: flex; gap: 12px;">
+                    <button onClick="{{ q.alSi }}" style="{{ q.siStyle }}">Sí</button>
+                    <button onClick="{{ q.alNo }}" style="{{ q.noStyle }}">No</button>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ riesgoRechazado }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; align-items: flex-start; gap: 10px; background: #FEF3F4; border: 1px solid #F9A3AB; border-radius: 12px; padding: 14px 18px; max-width: 640px;">
+                <boon-icon name="WarningCircleFormatStrokeWeightRegular" size="18" style="color: #B23A4C; flex-shrink: 0; margin-top: 1px;"></boon-icon>
+                <span style="font-weight: 400; font-size: 13px; line-height: 20px; color: #B23A4C;">Con una respuesta «No», este riesgo no puede cotizarse en línea. Cambie la respuesta o contacte a su suscriptor.</span>
+              </div>
+            </sc-if>
+            <button onClick="{{ contRiesgo }}" style="{{ contRiesgoStyle }}">Continuar</button>
+          </div>
+        </sc-if>
+
+        <!-- ============ 06 CUBIERTAS DE PROPIEDAD ============ -->
+        <sc-if value="{{ esPropiedad }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="06 Cubiertas de propiedad" style="display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: 8px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;">
+              <h1 style="font-weight: 600; font-size: 30px; line-height: 1.25; margin: 0;">Cubiertas de propiedad</h1>
+              <span style="font-weight: 400; font-size: 16px; color: #4D4D4D;">Verifica límites de cubierta y deducibles a cotizar.</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; width: 100%; max-width: 1040px;">
+              <div ref="{{ refGuia }}" style="background: #FFFFFF; border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 8px 24px rgba(35,24,20,0.05);">
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <span style="display: flex; align-items: center; gap: 6px;"><span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Propiedad personal</span><boon-icon name="InfoFormatStrokeWeightRegular" size="14" style="color: #D99B8F;"></boon-icon></span>
+                  <div style="display: flex; align-items: center; gap: 10px; background: #F5F5F5; border-radius: 10px; padding: 0 16px;">
+                    <span style="font-weight: 600; font-size: 15px; color: #1E1E1E;">$</span>
+                    <span style="width: 1px; height: 22px; background: #D4D4D4;"></span>
+                    <input value="{{ propTxt }}" onChange="{{ alProp }}" style="flex: 1; border: none; outline: none; background: transparent; padding: 13px 0; font-family: 'Poppins', sans-serif; font-size: 15px; color: #1E1E1E; width: 100%;">
+                  </div>
+                </div>
+                <sc-for list="{{ deduciblesEdit }}" as="d" hint-placeholder-count="3">
+                  <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <span style="display: flex; align-items: center; gap: 6px;"><span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">{{ d.label }}</span><boon-icon name="InfoFormatStrokeWeightRegular" size="14" style="color: #D99B8F;"></boon-icon></span>
+                    <div style="display: flex; align-items: center; gap: 18px;">
+                      <button onClick="{{ d.menos }}" style="width: 34px; height: 34px; border-radius: 9999px; border: 1.5px solid #2B2F33; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #2B2F33;" style-hover="background: #FDF6F4;"><boon-icon name="MinusFormatStrokeWeightRegular" size="14"></boon-icon></button>
+                      <span style="min-width: 86px; text-align: center; font-weight: 700; font-size: 19px; color: #1E1E1E;">{{ d.valor }}</span>
+                      <button onClick="{{ d.mas }}" style="width: 34px; height: 34px; border-radius: 9999px; border: 1.5px solid #2B2F33; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #2B2F33; font-size: 18px; font-weight: 500; font-family: 'Poppins', sans-serif; line-height: 0;" style-hover="background: #FDF6F4;">+</button>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="background: #FFFFFF; border-radius: 18px; padding: 26px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(35,24,20,0.05);">
+                <div style="position: relative; width: 100%; max-width: 380px; height: 260px; border-radius: 12px; background: #FDF6F4; overflow: hidden;">
+                  <span style="position: absolute; left: 24px; bottom: 40px; width: 130px; height: 64px; background: #E8B6AB; border-radius: 8px 8px 2px 2px;"></span>
+                  <span style="position: absolute; left: 40px; top: 52px; width: 44px; height: 34px; background: #D99B8F; border-radius: 6px;"></span>
+                  <span style="position: absolute; left: 92px; top: 52px; width: 44px; height: 34px; background: #D99B8F; border-radius: 6px;"></span>
+                  <span style="position: absolute; right: 36px; bottom: 44px; width: 74px; height: 74px; border: 3px solid #E8B6AB; border-radius: 10px; background: #FFFFFF;"></span>
+                  <span style="position: absolute; right: 30px; bottom: 26px; width: 120px; height: 14px; background: #F0D8D0; border-radius: 9999px;"></span>
+                  <span style="position: absolute; left: 60px; top: 110px; background: #FFFFFF; border-radius: 8px; padding: 4px 10px; font-weight: 500; font-size: 11px; color: #2B2B2B; box-shadow: 0 4px 10px rgba(35,24,20,0.12);">Vivienda</span>
+                  <span style="position: absolute; right: 26px; top: 88px; background: #FBEDE8; border-radius: 8px; padding: 4px 10px; font-weight: 500; font-size: 11px; color: #2B2B2B; box-shadow: 0 4px 10px rgba(35,24,20,0.12);">Propiedad personal</span>
+                </div>
+              </div>
+            </div>
+            <button onClick="{{ contPropiedad }}" style="{{ contActivoStyle }}">Continuar</button>
+          </div>
+        </sc-if>
+
+        <!-- ============ 07 RESPONSABILIDAD ============ -->
+        <sc-if value="{{ esResp }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="07 Cubiertas de responsabilidad" style="display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: 8px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;">
+              <h1 style="font-weight: 600; font-size: 30px; line-height: 1.25; margin: 0;">Cubiertas de responsabilidad</h1>
+              <span style="font-weight: 400; font-size: 16px; color: #4D4D4D;">Verifica límites de cubierta y uso.</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; width: 100%; max-width: 1040px;">
+              <div ref="{{ refGuia }}" style="background: #FFFFFF; border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 8px 24px rgba(35,24,20,0.05);">
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <span style="display: flex; align-items: center; gap: 6px;"><span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Responsabilidad personal</span><boon-icon name="InfoFormatStrokeWeightRegular" size="14" style="color: #D99B8F;"></boon-icon></span>
+                  <select value="{{ resp }}" onChange="{{ alResp }}" style="width: 100%; border: none; outline: none; background: #F5F5F5; border-radius: 10px; padding: 14px 16px; font-family: 'Poppins', sans-serif; font-size: 15px; color: #1E1E1E; cursor: pointer;">
+                    <option value="100000">$100,000</option>
+                    <option value="200000">$200,000</option>
+                    <option value="300000">$300,000</option>
+                  </select>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <span style="display: flex; align-items: center; gap: 6px;"><span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Pagos médicos a otros</span><boon-icon name="InfoFormatStrokeWeightRegular" size="14" style="color: #D99B8F;"></boon-icon></span>
+                  <select value="{{ med }}" onChange="{{ alMed }}" style="width: 100%; border: none; outline: none; background: #F5F5F5; border-radius: 10px; padding: 14px 16px; font-family: 'Poppins', sans-serif; font-size: 15px; color: #1E1E1E; cursor: pointer;">
+                    <option value="1000">$1,000</option>
+                    <option value="2000">$2,000</option>
+                    <option value="5000">$5,000</option>
+                  </select>
+                </div>
+              </div>
+              <div style="background: #FFFFFF; border-radius: 18px; padding: 26px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(35,24,20,0.05);">
+                <div style="position: relative; width: 100%; max-width: 380px; height: 220px; border-radius: 12px; background: #FDF6F4; overflow: hidden;">
+                  <span style="position: absolute; left: 40px; bottom: 34px; width: 90px; height: 70px; background: #E8B6AB; border-radius: 12px 12px 4px 4px;"></span>
+                  <span style="position: absolute; right: 50px; bottom: 34px; width: 64px; height: 76px; border: 3px solid #E8B6AB; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center;"><span style="width: 34px; height: 34px; border: 3px solid #E8B6AB; border-radius: 9999px;"></span></span>
+                  <span style="position: absolute; left: 26px; top: 30px; background: #FFFFFF; border-radius: 8px; padding: 4px 10px; font-weight: 500; font-size: 11px; color: #2B2B2B; box-shadow: 0 4px 10px rgba(35,24,20,0.12);">Gastos médicos</span>
+                  <span style="position: absolute; right: 22px; top: 58px; background: #FBEDE8; border-radius: 8px; padding: 4px 10px; font-weight: 500; font-size: 11px; color: #2B2B2B; box-shadow: 0 4px 10px rgba(35,24,20,0.12);">Responsabilidad personal</span>
+                </div>
+              </div>
+            </div>
+            <button onClick="{{ contResp }}" style="{{ contActivoStyle }}">Continuar</button>
+          </div>
+        </sc-if>
+
+        <!-- ============ 08 APROBADO ============ -->
+        <sc-if value="{{ esAprobado }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="08 Aprobado - datos del asegurado" style="display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: 16px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;">
+              <h1 style="font-weight: 600; font-size: 32px; line-height: 1.25; margin: 0;">¡Aprobado!</h1>
+              <span style="font-weight: 400; font-size: 16px; color: #4D4D4D;">Completa los datos del asegurado.</span>
+            </div>
+            <div ref="{{ refGuia }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; width: 100%; max-width: 1040px;">
+              <div style="background: #FFFFFF; border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 8px 24px rgba(35,24,20,0.05);">
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                  <span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Nombre</span>
+                  <input value="{{ nombre }}" onChange="{{ alNombre }}" placeholder="Escribir" style="border: none; outline: none; background: #F5F5F5; border-radius: 10px; padding: 13px 16px; font-family: 'Poppins', sans-serif; font-size: 14px; color: #1E1E1E; width: 100%;">
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                  <span style="display: flex; align-items: center; gap: 6px;"><span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Email</span><boon-icon name="InfoFormatStrokeWeightRegular" size="14" style="color: #D99B8F;"></boon-icon></span>
+                  <input value="{{ email }}" onChange="{{ alEmail }}" placeholder="Escribir" style="border: none; outline: none; background: #F5F5F5; border-radius: 10px; padding: 13px 16px; font-family: 'Poppins', sans-serif; font-size: 14px; color: #1E1E1E; width: 100%;">
+                </div>
+              </div>
+              <div style="background: #FFFFFF; border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 8px 24px rgba(35,24,20,0.05);">
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                  <span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Apellido(s)</span>
+                  <input value="{{ apellidos }}" onChange="{{ alApellidos }}" placeholder="Escribir" style="border: none; outline: none; background: #F5F5F5; border-radius: 10px; padding: 13px 16px; font-family: 'Poppins', sans-serif; font-size: 14px; color: #1E1E1E; width: 100%;">
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                  <span style="display: flex; align-items: center; gap: 6px;"><span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Teléfono</span><boon-icon name="InfoFormatStrokeWeightRegular" size="14" style="color: #D99B8F;"></boon-icon></span>
+                  <div style="display: flex; align-items: center; gap: 10px; background: #F5F5F5; border-radius: 10px; padding: 0 16px;">
+                    <span style="font-weight: 500; font-size: 14px; color: #4D4D4D;">+1</span>
+                    <span style="width: 1px; height: 20px; background: #D4D4D4;"></span>
+                    <input value="{{ tel }}" onChange="{{ alTel }}" placeholder="(000) 000-0000" style="flex: 1; border: none; outline: none; background: transparent; padding: 13px 0; font-family: 'Poppins', sans-serif; font-size: 14px; color: #1E1E1E; width: 100%;">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button onClick="{{ contAprobado }}" style="{{ contAprobadoStyle }}">Continuar</button>
+          </div>
+        </sc-if>
+
+        <!-- ============ 09 COTIZACIÓN ============ -->
+        <sc-if value="{{ esCotizacion }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="09 Cotización HO-4" style="display: flex; flex-direction: column; align-items: center; gap: 20px; margin-top: 4px;">
+            <h1 style="font-weight: 600; font-size: 30px; line-height: 1.25; margin: 0; text-align: center;">Cotización HO-4</h1>
+            <div ref="{{ refGuia }}" style="position: relative; width: 100%; max-width: 660px; background: #FFFFFF; border-radius: 18px; padding: 30px 30px 26px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 8px 24px rgba(35,24,20,0.05);">
+              <button onClick="{{ compartir }}" style="position: absolute; top: 18px; right: 18px; background: none; border: none; cursor: pointer; color: #4D4D4D; padding: 6px;"><boon-icon name="LinkFormatStrokeWeightRegular" size="18"></boon-icon></button>
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+                <div style="display: flex; align-items: center; gap: 4px;">
+                  <span style="width: 26px; height: 26px; border: 3.5px solid #E8B006; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #1E1E1E;">O</span>
+                  <span style="font-weight: 700; font-size: 24px; letter-spacing: 0.14em; color: #1E1E1E;">PTIMA</span>
+                </div>
+                <span style="font-weight: 500; font-size: 10px; letter-spacing: 0.42em; color: #4D4D4D;">SEGUROS</span>
+              </div>
+              <div style="display: flex; justify-content: center; gap: 28px; border-bottom: 1px solid #F5F5F5;">
+                <button onClick="{{ verAnual }}" style="{{ tabAnualStyle }}">PAGO ANUAL</button>
+                <button onClick="{{ verMensual }}" style="{{ tabMensualStyle }}">PAGO MENSUAL</button>
+              </div>
+              <sc-if value="{{ tabAnual }}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0;">
+                  <span style="font-weight: 700; font-size: 46px; line-height: 1.1; color: #1E1E1E;">{{ primaAnualTxt }}</span>
+                  <span style="font-weight: 400; font-size: 14px; color: #4D4D4D;">Pago anual</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{ tabMensual }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 26px; padding: 6px 0;">
+                  <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+                    <span style="font-weight: 700; font-size: 40px; line-height: 1.1; color: #1E1E1E;">{{ prontoTxt }}</span>
+                    <span style="font-weight: 400; font-size: 14px; color: #4D4D4D;">Pronto</span>
+                  </div>
+                  <span style="width: 1px; height: 52px; background: #D4D4D4;"></span>
+                  <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+                    <span style="font-weight: 700; font-size: 40px; line-height: 1.1; color: #1E1E1E;">{{ cuotaTxt }}</span>
+                    <span style="font-weight: 400; font-size: 14px; color: #4D4D4D;">10 meses</span>
+                  </div>
+                </div>
+              </sc-if>
+              <div style="display: flex; flex-direction: column; gap: 0;">
+                <span style="font-weight: 600; font-size: 15px; color: #1E1E1E; padding-bottom: 8px;">Datos del asegurado</span>
+                <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid #E5E5E5;">
+                  <span style="font-weight: 400; font-size: 14px; color: #2B2B2B;">Nombre</span>
+                  <span style="font-weight: 600; font-size: 14px; color: #1E1E1E;">{{ nombreCompleto }}</span>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 0;">
+                <span style="font-weight: 600; font-size: 15px; color: #1E1E1E; padding-bottom: 4px;">Coberturas</span>
+                <sc-for list="{{ coberturas }}" as="c" hint-placeholder-count="4">
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid #E5E5E5;">
+                    <span style="font-weight: 400; font-size: 14px; color: #2B2B2B;">{{ c.n }}</span>
+                    <span style="font-weight: 600; font-size: 14px; color: #1E1E1E;">{{ c.v }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 0;">
+                <button onClick="{{ toggleDed }}" style="display: flex; justify-content: space-between; align-items: center; background: none; border: none; padding: 4px 0; cursor: pointer; font-family: 'Poppins', sans-serif;">
+                  <span style="font-weight: 600; font-size: 15px; color: #1E1E1E;">Deducibles</span>
+                  <span style="{{ caretDedStyle }}"><boon-icon name="CaretDownFormatStrokeWeightRegular" size="15"></boon-icon></span>
+                </button>
+                <sc-if value="{{ dedAbierto }}" hint-placeholder-val="{{ false }}">
+                  <sc-for list="{{ deduciblesCot }}" as="d" hint-placeholder-count="4">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid #E5E5E5;">
+                      <span style="display: flex; align-items: center; gap: 6px;"><span style="font-weight: 400; font-size: 14px; color: #2B2B2B;">{{ d.n }}</span><boon-icon name="InfoFormatStrokeWeightRegular" size="13" style="color: #D99B8F;"></boon-icon></span>
+                      <span style="font-weight: 600; font-size: 14px; color: #1E1E1E;">{{ d.v }}</span>
+                    </div>
+                  </sc-for>
+                </sc-if>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 0;">
+                <button onClick="{{ toggleExcl }}" style="display: flex; justify-content: space-between; align-items: center; background: none; border: none; padding: 4px 0; cursor: pointer; font-family: 'Poppins', sans-serif;">
+                  <span style="font-weight: 600; font-size: 15px; color: #1E1E1E;">Exclusiones Principales</span>
+                  <span style="{{ caretExclStyle }}"><boon-icon name="CaretDownFormatStrokeWeightRegular" size="15"></boon-icon></span>
+                </button>
+                <sc-if value="{{ exclAbierto }}" hint-placeholder-val="{{ false }}">
+                  <sc-for list="{{ exclusiones }}" as="x" hint-placeholder-count="4">
+                    <div style="padding: 10px 0; border-bottom: 1px solid #E5E5E5; font-weight: 400; font-size: 13px; line-height: 20px; color: #2B2B2B;">{{ x }}</div>
+                  </sc-for>
+                </sc-if>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 4px;">
+                <button onClick="{{ comprar }}" style="width: 100%; background: #1E1E1E; border: none; border-radius: 10px; padding: 15px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 15px; color: #FFFFFF; cursor: pointer;" style-hover="background: #2B2F33;">Comprar</button>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                  <button onClick="{{ modificar }}" style="background: #FFFFFF; border: 1px solid #2B2F33; border-radius: 10px; padding: 13px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 14px; color: #1E1E1E; cursor: pointer;" style-hover="background: #FDF6F4;">Modificar</button>
+                  <button onClick="{{ guardar }}" style="background: #FFFFFF; border: 1px solid #2B2F33; border-radius: 10px; padding: 13px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 14px; color: #1E1E1E; cursor: pointer;" style-hover="background: #FDF6F4;">Guardar</button>
+                </div>
+                <button onClick="{{ verFormas }}" style="background: none; border: none; padding: 4px; font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 14px; color: #B27A6D; text-decoration: underline; cursor: pointer; align-self: center;">Ver Formas de la póliza</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ============ 10 ASEGURADO ADICIONAL ============ -->
+        <sc-if value="{{ esAdicional }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="10 Asegurado adicional" style="display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: 16px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;">
+              <h1 style="font-weight: 600; font-size: 30px; line-height: 1.25; margin: 0;">Asegurado adicional</h1>
+              <span style="font-weight: 400; font-size: 16px; color: #4D4D4D;">Completa los datos si aplica.</span>
+            </div>
+            <div ref="{{ refGuia }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; width: 100%; max-width: 1040px;">
+              <div style="background: #FFFFFF; border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 8px 24px rgba(35,24,20,0.05);">
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                  <span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Nombre de asegurado adicional</span>
+                  <input value="{{ adN }}" onChange="{{ alAdN }}" placeholder="Escribir" style="border: none; outline: none; background: #F5F5F5; border-radius: 10px; padding: 13px 16px; font-family: 'Poppins', sans-serif; font-size: 14px; color: #1E1E1E; width: 100%;">
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                  <span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Email de asegurado adicional</span>
+                  <input value="{{ adE }}" onChange="{{ alAdE }}" placeholder="Escribir" style="border: none; outline: none; background: #F5F5F5; border-radius: 10px; padding: 13px 16px; font-family: 'Poppins', sans-serif; font-size: 14px; color: #1E1E1E; width: 100%;">
+                </div>
+              </div>
+              <div style="background: #FFFFFF; border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 8px 24px rgba(35,24,20,0.05);">
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                  <span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Apellido(s) de asegurado adicional</span>
+                  <input value="{{ adA }}" onChange="{{ alAdA }}" placeholder="Escribir" style="border: none; outline: none; background: #F5F5F5; border-radius: 10px; padding: 13px 16px; font-family: 'Poppins', sans-serif; font-size: 14px; color: #1E1E1E; width: 100%;">
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                  <span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Teléfono de asegurado adicional</span>
+                  <div style="display: flex; align-items: center; gap: 10px; background: #F5F5F5; border-radius: 10px; padding: 0 16px;">
+                    <span style="font-weight: 500; font-size: 14px; color: #4D4D4D;">+1</span>
+                    <span style="width: 1px; height: 20px; background: #D4D4D4;"></span>
+                    <input value="{{ adT }}" onChange="{{ alAdT }}" placeholder="(000) 000-0000" style="flex: 1; border: none; outline: none; background: transparent; padding: 13px 0; font-family: 'Poppins', sans-serif; font-size: 14px; color: #1E1E1E; width: 100%;">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button onClick="{{ contAdicional }}" style="{{ contActivoStyle }}">Continuar</button>
+          </div>
+        </sc-if>
+
+        <!-- ============ 11 FECHAS ============ -->
+        <sc-if value="{{ esFechas }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="11 Fechas" style="display: flex; flex-direction: column; align-items: center; gap: 20px; margin-top: 12px;">
+            <span style="width: 84px; height: 84px; border-radius: 9999px; background: #FBEDE8; display: flex; align-items: center; justify-content: center;">
+              <span style="width: 40px; height: 38px; background: #FFFFFF; border: 2px solid #231814; border-radius: 6px; display: flex; flex-direction: column; overflow: hidden;"><span style="height: 10px; background: #D99B8F;"></span><span style="flex: 1; display: flex; align-items: center; justify-content: center; color: #D99B8F;"><boon-icon name="StarSize20" size="14"></boon-icon></span></span>
+            </span>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;">
+              <h1 style="font-weight: 600; font-size: 30px; line-height: 1.25; margin: 0;">Fechas</h1>
+              <span style="font-weight: 400; font-size: 16px; color: #4D4D4D;">Contesta la siguiente información:</span>
+            </div>
+            <div ref="{{ refGuia }}" style="width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(35,24,20,0.05);">
+              <span style="font-weight: 500; font-size: 14px; color: #2B2B2B;">Fecha de nacimiento del asegurado principal</span>
+              <div style="display: flex; align-items: center; gap: 10px; background: #F5F5F5; border-radius: 10px; padding: 0 16px;">
+                <input value="{{ fecha }}" onChange="{{ alFecha }}" placeholder="MM-DD-AAAA" style="flex: 1; border: none; outline: none; background: transparent; padding: 14px 0; font-family: 'Poppins', sans-serif; font-size: 15px; color: #1E1E1E; width: 100%;">
+                <span style="width: 18px; height: 16px; border: 2px solid #4D4D4D; border-radius: 3px; position: relative;"><span style="position: absolute; top: 2px; left: 2px; right: 2px; height: 3px; background: #4D4D4D;"></span></span>
+              </div>
+            </div>
+            <button onClick="{{ contFechas }}" style="{{ contFechasStyle }}">Continuar</button>
+          </div>
+        </sc-if>
+
+        <!-- ============ 12 RESPIRO ============ -->
+        <sc-if value="{{ esRespiro }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="12 Revisión de póliza" style="display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: 60px; text-align: center;">
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <h1 style="font-weight: 600; font-size: 30px; line-height: 1.25; margin: 0;">Tome un respiro...</h1>
+              <span style="font-weight: 400; font-size: 16px; color: #4D4D4D;">en unos segundos le mostraremos la póliza.</span>
+            </div>
+            <span style="width: 54px; height: 54px; border-radius: 9999px; border: 5px solid #FBEDE8; border-top-color: #D99B8F; animation: boonGiro 0.9s linear infinite;"></span>
+          </div>
+        </sc-if>
+
+        <!-- ============ 13 EMITIDA ============ -->
+        <sc-if value="{{ esEmitida }}" hint-placeholder-val="{{ false }}">
+          <div data-screen-label="13 Póliza emitida" style="display: flex; flex-direction: column; align-items: center; gap: 20px; margin-top: 40px; text-align: center;">
+            <span style="width: 100px; height: 100px; border-radius: 9999px; background: #FBEDE8; display: flex; align-items: center; justify-content: center; color: #B27A6D;"><boon-icon name="StarSize48" size="44"></boon-icon></span>
+            <div ref="{{ refGuia }}" style="display: flex; flex-direction: column; gap: 6px; align-items: center;">
+              <h1 style="font-weight: 600; font-size: 34px; line-height: 1.25; margin: 0;">¡Póliza emitida!</h1>
+              <span style="font-weight: 400; font-size: 18px; color: #2B2B2B;">{{ nombreCompleto }} – {{ numPoliza }}</span>
+            </div>
+            <div style="display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;">
+              <button onClick="{{ verCopia }}" style="background: #FFFFFF; border: 1px solid #2B2F33; border-radius: 10px; padding: 13px 30px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 14px; color: #1E1E1E; cursor: pointer;" style-hover="background: #FDF6F4;">Ver copia</button>
+              <button onClick="{{ salir }}" style="background: #FFFFFF; border: 1px solid #2B2F33; border-radius: 10px; padding: 13px 30px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 14px; color: #1E1E1E; cursor: pointer;" style-hover="background: #FDF6F4;">Salir</button>
+            </div>
+          </div>
+        </sc-if>
+
+      <!-- ============ GUÍA (dentro del área de scroll) ============ -->
+      <sc-if value="{{ guiaVisible }}" hint-placeholder-val="{{ false }}">
+        <div style="{{ anilloStyle }}"></div>
+        <div style="{{ tipStyle }}">
+          <div style="background: #231814; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 16px 40px rgba(35,24,20,0.35); animation: boonFadeUp 0.3s ease both;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+              <span style="font-weight: 600; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #D99B8F;">Guía · Paso {{ gPaso }} de {{ gTotal }}</span>
+              <button onClick="{{ cerrarGuia }}" style="background: none; border: none; padding: 2px; cursor: pointer; color: rgba(255,255,255,0.6); display: inline-flex;"><boon-icon name="XSize16" size="13"></boon-icon></button>
+            </div>
+            <span style="font-weight: 600; font-size: 15px; line-height: 22px; color: #FFFFFF;">{{ gTitulo }}</span>
+            <span style="font-weight: 400; font-size: 13px; line-height: 20px; color: rgba(255,255,255,0.78);">{{ gTexto }}</span>
+          </div>
+        </div>
+      </sc-if>
+
+      </main>
+
+      <footer style="flex-shrink: 0; background: #C7ADA0; padding: 10px 24px; display: flex; justify-content: flex-end;">
+        <span style="font-weight: 700; font-size: 14px; letter-spacing: 0.08em; color: #FFFFFF;">BOÔN</span>
+      </footer>
+
+      <!-- ============ TOAST ============ -->
+      <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; top: 14px; left: 0; right: 0; z-index: 60; display: flex; justify-content: center; pointer-events: none; padding: 0 16px;">
+          <div style="display: inline-flex; align-items: center; gap: 8px; background: #231814; border-radius: 9999px; padding: 10px 18px; color: #FFFFFF; box-shadow: 0 10px 26px rgba(35,24,20,0.3); animation: boonToast 0.3s ease both;">
+            <boon-icon name="CheckCircleFormatStrokeWeightFill" size="16" style="color: #94CF2C;"></boon-icon>
+            <span style="font-weight: 500; font-size: 13px;">{{ toast }}</span>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </div>
+
+  <span style="font-weight: 400; font-size: 12px; color: #989898; max-width: 560px; text-align: center; line-height: 18px;">Flujo real de Boon (capturas del 2026-07): Inicio → Productos → Condominio → Verificación → Riesgo → Cubiertas → Responsabilidad → Asegurado → Cotización → Emisión. La prima se recalcula según los límites y deducibles elegidos.</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: { &quot;width&quot;: 1360, &quot;height&quot;: 1040 },
+  &quot;dispositivoInicial&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;Escritorio&quot;, &quot;Móvil&quot;], &quot;default&quot;: &quot;Escritorio&quot;, &quot;tsType&quot;: &quot;'Escritorio' | 'Móvil'&quot;, &quot;section&quot;: &quot;Prototipo&quot; },
+  &quot;guiaActiva&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Prototipo&quot; },
+  &quot;acentoGuia&quot;: { &quot;editor&quot;: &quot;color&quot;, &quot;options&quot;: [&quot;#D99B8F&quot;, &quot;#0F6E56&quot;, &quot;#1E1E1E&quot;], &quot;default&quot;: &quot;#D99B8F&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Prototipo&quot; }
+}">
+class Component extends DCLogic {
+  state = {
+    dispositivo: null,
+    pantalla: 'inicio',
+    historial: [],
+    guiaCerrada: false,
+    spot: null,
+    condominio: '', condSel: false,
+    apt: '', piso: '', conf: false,
+    habitable: null, ho6: null,
+    prop: 10000, dRobo: 2500, dTorm: 5, dFuego: 250,
+    resp: 200000, med: 2000,
+    nombre: '', apellidos: '', email: '', tel: '',
+    tab: 'anual', dedAb: false, exAb: false,
+    adN: '', adA: '', adE: '', adT: '',
+    fecha: '',
+    numPoliza: 'HO4-0000112-00',
+    toast: null,
+  };
+
+  refPantalla = React.createRef();
+  refMain = React.createRef();
+  refGuia = React.createRef();
+
+  ORDEN = ['inicio','productos','condominio','verifica','riesgo','propiedad','responsabilidad','aprobado','cotizacion','adicional','fechas','respiro','emitida'];
+
+  GUIAS = {
+    inicio:        { n: 1,  t: 'Todo comienza aquí',        x: 'Para cotizar una HO-4, entre a «Nueva Cotización».' },
+    productos:     { n: 2,  t: 'Elija el producto',          x: 'Seleccione «HO-4»: la póliza para quien alquila un apartamento.' },
+    condominio:    { n: 3,  t: 'Busque el condominio',       x: 'Escriba el nombre y selecciónelo de la lista. Si no aparece, solicite agregarlo.' },
+    verifica:      { n: 4,  t: 'Verifique la ubicación',     x: 'Confirme el condominio, complete apartamento y piso, y marque el cotejo para continuar.' },
+    riesgo:        { n: 5,  t: 'Preguntas de elegibilidad',  x: 'Ambas respuestas deben ser «Sí» para cotizar en línea.' },
+    propiedad:     { n: 6,  t: 'Cubiertas de propiedad',     x: 'Ajuste el límite de propiedad personal y los deducibles con los controles + y −. La prima se recalculará.' },
+    responsabilidad:{ n: 7, t: 'Cubiertas de responsabilidad', x: 'Elija los límites de responsabilidad personal y pagos médicos a otros.' },
+    aprobado:      { n: 8,  t: 'Riesgo aprobado',            x: 'Complete nombre y apellido del asegurado para generar la cotización.' },
+    cotizacion:    { n: 9,  t: 'Su cotización',              x: 'Revise prima, coberturas, deducibles y exclusiones. «Comprar» inicia la emisión; «Guardar» la deja pendiente.' },
+    adicional:     { n: 10, t: 'Asegurado adicional',        x: 'Este paso es opcional: complételo solo si aplica y continúe.' },
+    fechas:        { n: 11, t: 'Fecha de nacimiento',        x: 'Indique la fecha de nacimiento del asegurado principal (MM-DD-AAAA).' },
+    emitida:       { n: 12, t: '¡Póliza emitida!',           x: 'Guarde el número de póliza. «Ver copia» abre el documento; «Salir» vuelve al inicio.' },
+  };
+
+  componentDidMount() {
+    this._vigia = setInterval(() => this.medir(), 160);
+  }
+  componentWillUnmount() {
+    clearInterval(this._vigia);
+    clearTimeout(this._tToast);
+    clearTimeout(this._tRespiro);
+  }
+
+  guiaOn() {
+    return !this.state.guiaCerrada && (this.props.guiaActiva ?? true);
+  }
+
+  medir() {
+    const s = this.state;
+    if (!this.guiaOn() || !this.GUIAS[s.pantalla]) { if (s.spot) this.setState({ spot: null }); return; }
+    const cont = this.refMain.current;
+    const el = this.refGuia.current;
+    if (!cont || !el || !cont.offsetWidth) { if (s.spot) this.setState({ spot: null }); return; }
+    const cr = cont.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const esc = cont.offsetWidth ? cr.width / cont.offsetWidth : 1;
+    const m = 8;
+    const spot = {
+      x: (r.left - cr.left) / esc + cont.scrollLeft - m,
+      y: (r.top - cr.top) / esc + cont.scrollTop - m,
+      w: r.width / esc + m * 2,
+      h: r.height / esc + m * 2,
+    };
+    const prev = s.spot;
+    if (prev && Math.abs(prev.x - spot.x) < 1 && Math.abs(prev.y - spot.y) < 1 && Math.abs(prev.w - spot.w) < 1 && Math.abs(prev.h - spot.h) < 1) return;
+    this.setState({ spot });
+  }
+
+  ir(p) {
+    this.setState((s) => ({ pantalla: p, historial: [...s.historial, s.pantalla], spot: null }));
+    const main = this.refMain.current;
+    if (main) main.scrollTop = 0;
+    if (p === 'respiro') {
+      clearTimeout(this._tRespiro);
+      this._tRespiro = setTimeout(() => {
+        if (this.state.pantalla === 'respiro') {
+          const num = 'HO4-' + String(100 + Math.floor(Math.random() * 900)).padStart(7, '0') + '-00';
+          this.setState({ numPoliza: num });
+          this.ir('emitida');
+        }
+      }, 2600);
+    }
+  }
+
+  volver() {
+    this.setState((s) => {
+      const h = [...s.historial];
+      const prev = h.pop() || 'inicio';
+      return { pantalla: prev, historial: h, spot: null };
+    });
+  }
+
+  mostrarToast(msg) {
+    clearTimeout(this._tToast);
+    this.setState({ toast: msg });
+    this._tToast = setTimeout(() => this.setState({ toast: null }), 2600);
+  }
+
+  fmt(n) { return '$' + Number(n).toLocaleString('en-US'); }
+
+  prima() {
+    const s = this.state;
+    let p = 43 + s.prop * 0.005 + s.resp * 0.0002 + s.med * 0.005
+      - (s.dRobo - 2500) * 0.004 - (s.dFuego - 250) * 0.02 - (s.dTorm - 5) * 2;
+    return Math.max(60, Math.round(p));
+  }
+
+  botonCont(activo) {
+    return {
+      background: activo ? '#1E1E1E' : '#D4D4D4',
+      border: 'none', borderRadius: 10, padding: '14px 34px',
+      fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 15,
+      color: '#FFFFFF', cursor: activo ? 'pointer' : 'not-allowed', marginTop: 6,
+    };
+  }
+
+  opcion(sel) {
+    return {
+      flex: 1, padding: '12px 8px', borderRadius: 10,
+      background: sel ? '#FDF6F4' : '#F5F5F5',
+      border: sel ? '1.5px solid #1E1E1E' : '1.5px solid transparent',
+      fontFamily: "'Poppins', sans-serif", fontWeight: sel ? 600 : 400,
+      fontSize: 14, color: '#1E1E1E', cursor: 'pointer',
+    };
+  }
+
+  seg(sel) {
+    return {
+      border: 'none', borderRadius: 8, padding: '8px 16px',
+      background: sel ? '#1E1E1E' : 'transparent',
+      fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 13,
+      color: sel ? '#FFFFFF' : '#4D4D4D', cursor: 'pointer',
+    };
+  }
+
+  tab(sel) {
+    return {
+      background: 'none', border: 'none', padding: '8px 2px 10px',
+      fontFamily: "'Poppins', sans-serif", fontWeight: 600, fontSize: 13,
+      letterSpacing: '0.04em',
+      color: sel ? '#D99B8F' : '#7D7D7D',
+      borderBottom: sel ? '2px solid #D99B8F' : '2px solid transparent',
+      cursor: 'pointer', marginBottom: -1,
+    };
+  }
+
+  campo(k) { return (e) => this.setState({ [k]: e.target.value }); }
+
+  renderVals() {
+    const s = this.state;
+    const disp = s.dispositivo ?? ((this.props.dispositivoInicial ?? 'Escritorio') === 'Móvil' ? 'movil' : 'desktop');
+    const esDesktop = disp === 'desktop';
+    const esMovil = !esDesktop;
+    const p = s.pantalla;
+
+    const MIGAS = {
+      inicio: 'Inicio',
+      productos: 'Productos',
+      condominio: 'Productos › HO4 › Inicio de cotización',
+      verifica: 'Productos › HO4 › Inicio de cotización',
+      riesgo: 'Productos › HO4 › Inicio de cotización',
+      propiedad: 'Productos › HO4 › Inicio de cotización',
+      responsabilidad: 'Productos › HO4 › Inicio de cotización',
+      aprobado: 'Productos › HO4 › Inicio de cotización',
+      cotizacion: 'Productos › HO4 › Cotización',
+      adicional: 'Productos › HO4 › En emisión',
+      fechas: 'Productos › HO4 › En emisión',
+      respiro: 'Productos › HO4 › Revisión de póliza',
+      emitida: 'Productos › HO4 › Proceso completado',
+    };
+
+    // ---- marco ----
+    const marcoStyle = esDesktop ? {
+      width: 'min(1280px, 100%)', height: 820, borderRadius: 10, overflow: 'hidden',
+      display: 'flex', flexDirection: 'column', background: '#FFFFFF',
+      boxShadow: '0 24px 80px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.08)',
+    } : {
+      width: 402, maxWidth: '100%', height: 830, borderRadius: 44, overflow: 'hidden',
+      display: 'flex', flexDirection: 'column', background: '#FFFFFF',
+      border: '9px solid #1E1E1E', boxShadow: '0 24px 80px rgba(0,0,0,0.3)',
+    };
+
+    // ---- guía ----
+    const g = this.GUIAS[p];
+    const acento = this.props.acentoGuia ?? '#D99B8F';
+    const guiaVisible = this.guiaOn() && !!g && !!s.spot;
+    const cont = this.refMain.current;
+    const contW = cont ? cont.clientWidth : 1280;
+    const contH = cont ? Math.max(cont.scrollHeight, cont.clientHeight) : 700;
+    const spot = s.spot;
+    const anilloStyle = spot ? {
+      position: 'absolute', zIndex: 5, pointerEvents: 'none',
+      left: spot.x, top: spot.y, width: spot.w, height: spot.h,
+      borderRadius: 18, border: '2px solid ' + acento,
+      boxShadow: '0 0 0 4px ' + acento + '33',
+      transition: 'all .35s cubic-bezier(.4,0,.2,1)',
+    } : { display: 'none' };
+    const anchoTip = Math.min(340, contW - 24);
+    const izq = spot ? Math.min(Math.max(spot.x + spot.w - anchoTip, 12), contW - anchoTip - 12) : 12;
+    const abajo = spot ? (spot.y + spot.h + 160 < contH) : true;
+    const tipStyle = spot ? {
+      position: 'absolute', zIndex: 6, width: anchoTip, left: izq,
+      top: abajo ? (spot.y + spot.h + 10) : Math.max(spot.y - 150, 8),
+      transition: 'all .35s cubic-bezier(.4,0,.2,1)', pointerEvents: 'auto',
+    } : { display: 'none' };
+
+    // ---- riesgo ----
+    const preguntas = [
+      {
+        texto: '¿El apartamento está habitable y sin filtraciones?',
+        alSi: () => this.setState({ habitable: 'si' }),
+        alNo: () => this.setState({ habitable: 'no' }),
+        siStyle: this.opcion(s.habitable === 'si'),
+        noStyle: this.opcion(s.habitable === 'no'),
+      },
+      {
+        texto: '¿El titular del apartamento tiene póliza HO-6?',
+        alSi: () => this.setState({ ho6: 'si' }),
+        alNo: () => this.setState({ ho6: 'no' }),
+        siStyle: this.opcion(s.ho6 === 'si'),
+        noStyle: this.opcion(s.ho6 === 'no'),
+      },
+    ];
+    const riesgoOk = s.habitable === 'si' && s.ho6 === 'si';
+    const riesgoRechazado = s.habitable === 'no' || s.ho6 === 'no';
+
+    // ---- deducibles editables ----
+    const paso = (arr, v, dir) => {
+      const i = arr.indexOf(v);
+      const j = Math.min(arr.length - 1, Math.max(0, i + dir));
+      return arr[j];
+    };
+    const ROBO = [1000, 2500, 5000];
+    const TORM = [2, 5, 10];
+    const FUEGO = [250, 500, 1000];
+    const deduciblesEdit = [
+      { label: 'Deducible ante robo en propiedad personal', valor: this.fmt(s.dRobo),
+        menos: () => this.setState({ dRobo: paso(ROBO, s.dRobo, -1) }), mas: () => this.setState({ dRobo: paso(ROBO, s.dRobo, 1) }) },
+      { label: 'Deducible ante tormenta', valor: s.dTorm + '%',
+        menos: () => this.setState({ dTorm: paso(TORM, s.dTorm, -1) }), mas: () => this.setState({ dTorm: paso(TORM, s.dTorm, 1) }) },
+      { label: 'Deducible ante fuego y otros peligros', valor: this.fmt(s.dFuego),
+        menos: () => this.setState({ dFuego: paso(FUEGO, s.dFuego, -1) }), mas: () => this.setState({ dFuego: paso(FUEGO, s.dFuego, 1) }) },
+    ];
+
+    // ---- cotización ----
+    const prima = this.prima();
+    const pronto = Math.round(prima * 0.2);
+    const cuota = Math.round((prima * 1.4 - pronto) / 10);
+    const nombreCompleto = ((s.nombre || 'Nombre') + ' ' + (s.apellidos || 'Apellido')).trim();
+    const coberturas = [
+      { n: 'Propiedad Personal', v: this.fmt(s.prop) },
+      { n: 'Pérdida de uso', v: this.fmt(Math.round(s.prop * 0.3)) },
+      { n: 'Responsabilidad personal', v: this.fmt(s.resp) },
+      { n: 'Pagos médicos a otros', v: this.fmt(s.med) },
+    ];
+    const deduciblesCot = [
+      { n: 'Otros peligros', v: this.fmt(s.dFuego) },
+      { n: 'Vientos de tormenta', v: s.dTorm + '%' },
+      { n: 'Terremoto', v: '5%' },
+      { n: 'Robo', v: this.fmt(s.dRobo) },
+    ];
+    const exclusiones = [
+      '(1) Falla en energía que ocasione daños a equipos.',
+      '(2) Daños por agua que retroceda a través de desagües.',
+      '(3) Daños ante desbordamiento de un cuerpo de agua.',
+      '(4) Daños por lluvia a menos que el viento produzca una abertura en un techo o pared.',
+    ];
+
+    const noop = () => {};
+
+    return {
+      // marco / dispositivo
+      esDesktop, esMovil, marcoStyle,
+      segDeskStyle: this.seg(esDesktop),
+      segMovStyle: this.seg(esMovil),
+      irEscritorio: () => this.setState({ dispositivo: 'desktop', spot: null }),
+      irMovil: () => this.setState({ dispositivo: 'movil', spot: null }),
+      guiaBtnLabel: this.guiaOn() ? 'Ocultar guía' : 'Mostrar guía',
+      toggleGuia: () => this.setState({ guiaCerrada: this.guiaOn(), spot: null }),
+      reiniciar: () => this.setState({
+        pantalla: 'inicio', historial: [], spot: null,
+        condominio: '', condSel: false, apt: '', piso: '', conf: false,
+        habitable: null, ho6: null,
+        prop: 10000, dRobo: 2500, dTorm: 5, dFuego: 250, resp: 200000, med: 2000,
+        nombre: '', apellidos: '', email: '', tel: '',
+        tab: 'anual', dedAb: false, exAb: false,
+        adN: '', adA: '', adE: '', adT: '', fecha: '', toast: null,
+      }),
+
+      // refs
+      refPantalla: this.refPantalla, refMain: this.refMain, refGuia: this.refGuia,
+
+      // chrome
+      miga: MIGAS[p],
+      regresaVisible: ['condominio','verifica','riesgo','propiedad','responsabilidad','aprobado','cotizacion','adicional','fechas'].includes(p),
+      volver: () => this.volver(),
+
+      // pantallas
+      esInicio: p === 'inicio', esProductos: p === 'productos', esCondominio: p === 'condominio',
+      esVerifica: p === 'verifica', esRiesgo: p === 'riesgo', esPropiedad: p === 'propiedad',
+      esResp: p === 'responsabilidad', esAprobado: p === 'aprobado', esCotizacion: p === 'cotizacion',
+      esAdicional: p === 'adicional', esFechas: p === 'fechas', esRespiro: p === 'respiro', esEmitida: p === 'emitida',
+
+      // 01 inicio
+      nuevaCotizacion: () => this.ir('productos'),
+      cotPendiente: () => this.mostrarToast('Aquí retomaría su cotización pendiente'),
+      verPortafolio: () => this.mostrarToast('Aquí abriría su portafolio'),
+      subirPoliza: () => this.mostrarToast('Aquí subiría una póliza existente (PDF o foto)'),
+
+      // 02 productos
+      elegirHO4: () => this.ir('condominio'),
+      elegirHO6: () => this.mostrarToast('HO-6: fuera del alcance de este prototipo'),
+      elegirMaestra: () => this.mostrarToast('Póliza Maestra: la prototipamos después'),
+
+      // 03 condominio
+      condominio: s.condominio,
+      alCondominio: (e) => this.setState({ condominio: e.target.value, condSel: false }),
+      sugerenciaVisible: s.condominio.trim().length > 0 && !s.condSel,
+      elegirSugerencia: () => this.setState({ condominio: 'San Francisco - Pruebas', condSel: true }),
+      solicitarNuevo: () => this.mostrarToast('Aquí solicitaría agregar un condominio nuevo'),
+      contCondominioStyle: this.botonCont(s.condSel),
+      contCondominio: s.condSel ? () => this.ir('verifica') : noop,
+
+      // 04 verifica
+      apt: s.apt, piso: s.piso,
+      alApt: this.campo('apt'), alPiso: this.campo('piso'),
+      confirmado: s.conf,
+      toggleConfirmo: () => this.setState({ conf: !s.conf }),
+      checkStyle: {
+        width: 22, height: 22, borderRadius: 6, flexShrink: 0,
+        border: s.conf ? '1.5px solid #1E1E1E' : '1.5px solid #D4D4D4',
+        background: s.conf ? '#1E1E1E' : '#FFFFFF',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+      },
+      contVerificaStyle: this.botonCont(s.apt.trim() && s.piso.trim() && s.conf),
+      contVerifica: (s.apt.trim() && s.piso.trim() && s.conf) ? () => this.ir('riesgo') : noop,
+
+      // 05 riesgo
+      preguntas, riesgoRechazado,
+      contRiesgoStyle: this.botonCont(riesgoOk),
+      contRiesgo: riesgoOk ? () => this.ir('propiedad') : noop,
+
+      // 06 propiedad
+      propTxt: Number(s.prop).toLocaleString('en-US'),
+      alProp: (e) => {
+        const n = parseInt(e.target.value.replace(/[^0-9]/g, ''), 10);
+        this.setState({ prop: isNaN(n) ? 0 : Math.min(n, 500000) });
+      },
+      deduciblesEdit,
+      contActivoStyle: this.botonCont(true),
+      contPropiedad: () => this.ir('responsabilidad'),
+
+      // 07 responsabilidad
+      resp: String(s.resp), med: String(s.med),
+      alResp: (e) => this.setState({ resp: parseInt(e.target.value, 10) }),
+      alMed: (e) => this.setState({ med: parseInt(e.target.value, 10) }),
+      contResp: () => this.ir('aprobado'),
+
+      // 08 aprobado
+      nombre: s.nombre, apellidos: s.apellidos, email: s.email, tel: s.tel,
+      alNombre: this.campo('nombre'), alApellidos: this.campo('apellidos'),
+      alEmail: this.campo('email'), alTel: this.campo('tel'),
+      contAprobadoStyle: this.botonCont(s.nombre.trim() && s.apellidos.trim()),
+      contAprobado: (s.nombre.trim() && s.apellidos.trim()) ? () => this.ir('cotizacion') : noop,
+
+      // 09 cotización
+      tabAnual: s.tab === 'anual', tabMensual: s.tab === 'mensual',
+      tabAnualStyle: this.tab(s.tab === 'anual'), tabMensualStyle: this.tab(s.tab === 'mensual'),
+      verAnual: () => this.setState({ tab: 'anual' }),
+      verMensual: () => this.setState({ tab: 'mensual' }),
+      primaAnualTxt: this.fmt(prima), prontoTxt: this.fmt(pronto), cuotaTxt: this.fmt(cuota),
+      nombreCompleto, coberturas, deduciblesCot, exclusiones,
+      dedAbierto: s.dedAb, exclAbierto: s.exAb,
+      toggleDed: () => this.setState({ dedAb: !s.dedAb }),
+      toggleExcl: () => this.setState({ exAb: !s.exAb }),
+      caretDedStyle: { display: 'inline-flex', color: '#4D4D4D', transition: 'transform .25s ease', transform: s.dedAb ? 'rotate(180deg)' : 'rotate(0deg)' },
+      caretExclStyle: { display: 'inline-flex', color: '#4D4D4D', transition: 'transform .25s ease', transform: s.exAb ? 'rotate(180deg)' : 'rotate(0deg)' },
+      compartir: () => this.mostrarToast('Enlace de la cotización copiado'),
+      comprar: () => this.ir('adicional'),
+      modificar: () => this.ir('propiedad'),
+      guardar: () => this.mostrarToast('Cotización guardada en «Cotización Pendiente»'),
+      verFormas: () => this.mostrarToast('Aquí abriría las formas de la póliza'),
+
+      // 10 adicional
+      adN: s.adN, adA: s.adA, adE: s.adE, adT: s.adT,
+      alAdN: this.campo('adN'), alAdA: this.campo('adA'), alAdE: this.campo('adE'), alAdT: this.campo('adT'),
+      contAdicional: () => this.ir('fechas'),
+
+      // 11 fechas
+      fecha: s.fecha, alFecha: this.campo('fecha'),
+      contFechasStyle: this.botonCont(!!s.fecha.trim()),
+      contFechas: s.fecha.trim() ? () => this.ir('respiro') : noop,
+
+      // 13 emitida
+      numPoliza: s.numPoliza,
+      verCopia: () => this.mostrarToast('Aquí descargaría la copia de la póliza (PDF)'),
+      salir: () => { this.ir('inicio'); this.setState({ historial: [] }); },
+
+      // guía
+      guiaVisible, anilloStyle, tipStyle,
+      gPaso: g ? g.n : 1, gTotal: 12,
+      gTitulo: g ? g.t : '', gTexto: g ? g.x : '',
+      cerrarGuia: () => this.setState({ guiaCerrada: true, spot: null }),
+
+      // toast
+      toast: s.toast,
+    };
+  }
+}
+</script>
+</body>
+</html>

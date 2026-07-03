@@ -1,0 +1,169 @@
+/* Generated from Figma Variables. First mode = :root default.
+   FLOAT tokens are unitless — multiply by 1px in calc() where a length is needed. */
+
+:root {
+  --alert-400: rgb(226,155,42); /* @kind color */
+  --background-brand-default: var(--brand-800); /* @kind color */
+  --body-font-family: var(--family-sans);
+  --body-font-weight-regular: var(--weight-regular);
+  --body-size-medium: var(--scale-03);
+  --border-neutral-default: var(--slate-900); /* @kind color */
+  --brand-100: rgb(245,245,245); /* @kind color */
+  --brand-400: rgb(179,179,179); /* @kind color */
+  --brand-800: rgb(44,44,44); /* @kind color */
+  --brand-900: rgb(30,30,30); /* @kind color */
+  --color-brand-100: rgb(227,241,237); /* @kind color */
+  --color-brand-500: rgb(15,110,86); /* @kind color */
+  --color-brand-600: rgb(11,86,68); /* @kind color */
+  --color-grey-18: rgb(42,42,51); /* @kind color */
+  --color-neutral-0: rgb(255,255,255); /* @kind color */
+  --color-neutral-200: rgb(229,231,235); /* @kind color */
+  --color-neutral-500: rgb(107,114,128); /* @kind color */
+  --color-neutral-900: rgb(26,26,26); /* @kind color */
+  --color-white-solid: rgb(255,255,255); /* @kind color */
+  --family-sans: "Inter";
+  --font-family-family: "Poppins";
+  --font-size-caption: 12;
+  --font-size-h2: 40;
+  --font-size-h5: 24;
+  --font-size-large-paragraph: 18;
+  --font-size-microcopy: 10;
+  --font-size-small-paragraph: 14;
+  --font-weight-light: "Light";
+  --font-weight-medium: "Medium";
+  --font-weight-regular: "Regular";
+  --font-weight-semibold: "SemiBold";
+  --gray-500: rgb(117,117,117); /* @kind color */
+  --gray-900: rgb(30,30,30); /* @kind color */
+  --green-100: rgb(235,255,238); /* @kind color */
+  --green-800: rgb(2,84,45); /* @kind color */
+  --icon-brand-on-brand: var(--brand-100); /* @kind color */
+  --icon-default-default: var(--gray-900); /* @kind color */
+  --icon-disabled-on-disabled: var(--brand-400); /* @kind color */
+  --icon-positive-on-positive-secondary: var(--green-800); /* @kind color */
+  --letter-spacing-spacing-0: 0;
+  --line-heigh-height-body-large: 28;
+  --line-heigh-height-body-small: 20;
+  --line-heigh-height-caption: 16;
+  --line-heigh-height-display: 70;
+  --line-heigh-height-h1: 56;
+  --line-heigh-height-h2: 48;
+  --line-heigh-height-h3: 40;
+  --line-heigh-height-h5: 32;
+  --line-heigh-height-microcopy: 14;
+  --neutral-100: rgb(245,245,245); /* @kind color */
+  --neutral-200: rgb(229,229,229); /* @kind color */
+  --neutral-300: rgb(212,212,212); /* @kind color */
+  --neutral-400: rgb(152,152,152); /* @kind color */
+  --neutral-600: rgb(43,47,51); /* @kind color */
+  --neutral-900: rgb(8,17,22); /* @kind color */
+  --neutral-black: rgb(0,0,0); /* @kind color */
+  --neutral-white: rgb(255,255,255); /* @kind color */
+  --parragraph-200: rgb(125,125,125); /* @kind color */
+  --parragraph-500: rgb(77,77,77); /* @kind color */
+  --parragraph-700: rgb(43,43,43); /* @kind color */
+  --primary-100: rgb(253,246,244); /* @kind color */
+  --primary-200: rgb(251,237,232); /* @kind color */
+  --primary-500: rgb(217,155,143); /* @kind color */
+  --radius-full: 9999;
+  --radius-md: 8;
+  --radius-sm: 4;
+  --scale-03: 16;
+  --size-radius-radius-10: 10;
+  --size-radius-radius-8: 8;
+  --size-radius-radius-full: 999;
+  --size-space-space-24: 24;
+  --size-space-space-8: 8;
+  --slate-100: rgb(243,243,243); /* @kind color */
+  --slate-900: rgb(48,48,48); /* @kind color */
+  --space-200: 8;
+  --space-300: 12;
+  --spacing-lg: 24;
+  --spacing-md: 16;
+  --spacing-sm: 8;
+  --spacing-xs: 4;
+  --state-alert-100: rgb(255,249,237); /* @kind color */
+  --state-alert-200: rgb(255,239,198); /* @kind color */
+  --state-alert-300: rgb(255,200,86); /* @kind color */
+  --state-error-100: rgb(254,243,244); /* @kind color */
+  --state-error-200: rgb(252,215,218); /* @kind color */
+  --state-error-300: rgb(249,163,171); /* @kind color */
+  --state-error-800: rgb(178,58,76); /* @kind color */
+  --state-error-900: rgb(115,31,42); /* @kind color */
+  --state-success-100: rgb(245,251,233); /* @kind color */
+  --state-success-200: rgb(226,243,190); /* @kind color */
+  --state-success-300: rgb(148,207,44); /* @kind color */
+  --state-success-800: rgb(93,134,30); /* @kind color */
+  --state-success-900: rgb(47,70,14); /* @kind color */
+  --stroke-border: 1;
+  --surface-light-white: rgb(255,255,255); /* @kind color */
+  --tertiary-100: rgb(245,247,245); /* @kind color */
+  --tertiary-200: rgb(227,236,231); /* @kind color */
+  --tertiary-400: rgb(177,201,186); /* @kind color */
+  --tertiary-500: rgb(140,168,153); /* @kind color */
+  --tertiary-700: rgb(84,112,101); /* @kind color */
+  --text-default-default: var(--gray-900); /* @kind color */
+  --text-default-secondary: var(--gray-500); /* @kind color */
+  --weight-regular: 400;
+  --white-1000: rgb(255,255,255); /* @kind color */
+  --white-500: rgba(255,255,255,0.7); /* @kind color */
+}
+
+:root[data-mode="tablet"] {
+  --font-family-family: "Poppins";
+  --font-size-caption: 11;
+  --font-size-h2: 36;
+  --font-size-h5: 20;
+  --font-size-large-paragraph: 16;
+  --font-size-microcopy: 10;
+  --font-size-small-paragraph: 12;
+  --font-weight-light: "String value";
+  --font-weight-medium: "Medium";
+  --font-weight-regular: "Regular";
+  --font-weight-semibold: "SemiBold";
+  --letter-spacing-spacing-0: 0;
+  --line-heigh-height-body-large: 26;
+  --line-heigh-height-body-small: 18;
+  --line-heigh-height-caption: 14;
+  --line-heigh-height-display: 60;
+  --line-heigh-height-h1: 50;
+  --line-heigh-height-h2: 44;
+  --line-heigh-height-h3: 36;
+  --line-heigh-height-h5: 28;
+  --line-heigh-height-microcopy: 14;
+}
+
+:root[data-mode="mobile"] {
+  --font-family-family: "Poppins";
+  --font-size-caption: 10;
+  --font-size-h2: 32;
+  --font-size-h5: 18;
+  --font-size-large-paragraph: 15;
+  --font-size-microcopy: 9;
+  --font-size-small-paragraph: 11;
+  --font-weight-light: "String value";
+  --font-weight-medium: "Medium";
+  --font-weight-regular: "Regular";
+  --font-weight-semibold: "SemiBold";
+  --letter-spacing-spacing-0: 0;
+  --line-heigh-height-body-large: 24;
+  --line-heigh-height-body-small: 16;
+  --line-heigh-height-caption: 14;
+  --line-heigh-height-display: 56;
+  --line-heigh-height-h1: 48;
+  --line-heigh-height-h2: 40;
+  --line-heigh-height-h3: 32;
+  --line-heigh-height-h5: 24;
+  --line-heigh-height-microcopy: 14;
+}
+
+:root[data-theme="dark"], .dark {
+  --background-brand-default: var(--brand-100); /* @kind color */
+  --border-neutral-default: var(--slate-100); /* @kind color */
+  --icon-brand-on-brand: var(--brand-900); /* @kind color */
+  --icon-default-default: var(--white-1000); /* @kind color */
+  --icon-disabled-on-disabled: var(--brand-400); /* @kind color */
+  --icon-positive-on-positive-secondary: var(--green-100); /* @kind color */
+  --text-default-default: var(--white-1000); /* @kind color */
+  --text-default-secondary: var(--white-500); /* @kind color */
+}
